@@ -99,22 +99,26 @@
                     $searchQuery = trim(strtolower($_GET['search']));
 
                     if ($searchQuery != ""){
-                        $allUsers = $conn->query("SELECT user_table.*, account_table.type FROM user_table JOIN account_table ON user_table.email = account_table.email WHERE user_table.email != '$loggedAccountEmail' AND account_table.type != 'Admin' AND 
-                            (LOWER(user_table.email) LIKE '%$searchQuery%' OR 
-                            LOWER(user_table.first_name) LIKE '%$searchQuery%' OR 
-                            LOWER(user_table.last_name) LIKE '%$searchQuery%' OR 
-                            LOWER(user_table.dob) LIKE '%$searchQuery%' OR 
-                            LOWER(user_table.gender) LIKE '%$searchQuery%' OR 
-                            LOWER(user_table.contact_number) LIKE '%$searchQuery%' OR 
-                            LOWER(user_table.hometown) LIKE '%$searchQuery%' OR 
-                            LOWER(user_table.current_location) LIKE '%$searchQuery%' OR 
-                            LOWER(user_table.job_position) LIKE '%$searchQuery%' OR 
-                            LOWER(user_table.qualification) LIKE '%$searchQuery%' OR 
-                            LOWER(user_table.year) LIKE '%$searchQuery%' OR 
-                            LOWER(user_table.university) LIKE '%$searchQuery%' OR 
-                            LOWER(user_table.company) LIKE '%$searchQuery%' OR 
-                            LOWER(user_table.resume) LIKE '%$searchQuery%')
+                        $SQLSearch = $conn->prepare("SELECT user_table.*, account_table.type FROM user_table JOIN account_table ON user_table.email = account_table.email WHERE user_table.email != ? AND account_table.type != 'Admin' AND 
+                            (LOWER(user_table.email) LIKE ? OR 
+                            LOWER(user_table.first_name) LIKE ? OR 
+                            LOWER(user_table.last_name) LIKE ? OR 
+                            LOWER(user_table.dob) LIKE ? OR 
+                            LOWER(user_table.gender) LIKE ? OR 
+                            LOWER(user_table.contact_number) LIKE ? OR 
+                            LOWER(user_table.hometown) LIKE ? OR 
+                            LOWER(user_table.current_location) LIKE ? OR 
+                            LOWER(user_table.job_position) LIKE ? OR 
+                            LOWER(user_table.qualification) LIKE ? OR 
+                            LOWER(user_table.year) LIKE ? OR 
+                            LOWER(user_table.university) LIKE ? OR 
+                            LOWER(user_table.company) LIKE ? OR 
+                            LOWER(user_table.resume) LIKE ?)
                         ");
+                        $searchLike = "%".$searchQuery."%";
+                        $SQLSearch->bind_param(str_repeat("s", 15), $loggedAccountEmail, ...array_fill(0, 14, $searchLike));
+                        $SQLSearch->execute();
+                        $allUsers = $SQLSearch->get_result();
                     } else 
                         $allUsers = $conn->query("SELECT user_table.*, account_table.type FROM user_table JOIN account_table ON user_table.email = account_table.email WHERE user_table.email != '$loggedAccountEmail' AND account_table.type != 'Admin'");
                 } else

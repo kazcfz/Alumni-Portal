@@ -34,6 +34,7 @@
         $_SESSION['flash'] = "You must log in as user to continue.";
         // $_SESSION['redirect_url'] = $_SERVER['REQUEST_URI'];
         header('Location: login.php');
+        exit;
     
     // If the logged user is NOT Approved
     } elseif ((isset($_SESSION['logged_account']) && $_SESSION['logged_account']['type'] == 'user') && $_SESSION['logged_account']['status'] != 'Approved') {
@@ -54,5 +55,6 @@
         unset($_SESSION['verified']);
 
         header('Location: login.php');
+        exit;
     }
 ?>
